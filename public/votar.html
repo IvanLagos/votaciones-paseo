@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Votación Fin de Año</title>
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <main class="contenedor" id="vista" aria-live="polite">
+    <div class="centrado"><div class="girando"></div><p class="suave">Cargando…</p></div>
+  </main>
+
+<script>
+const vista = document.getElementById('vista');
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Si esta persona ya votó desde este dispositivo, se le muestra su comprobante.
+// Para volver a probar la votación: abrir el link con ?reiniciar al final.
+if (new URLSearchParams(location.search).has('reiniciar')) {
+  try { localStorage.removeItem('folio'); } catch {}
+  history.replaceState(null, '', location.pathname);
+}
+let folio = null;
+try { folio = localStorage.getItem('folio'); } catch {}
+
+let datos = null;
+let pantalla = 'cargando'; // inicio | papeleta | revision | enviando | listo
+let paso = 0;
+let votos = {};
+let aviso = '';
+
+async function pedir(ruta, opciones) {
+  const res = await fetch(ruta, opciones);
+  const cuerpo = await res.json();
+  if (!res.ok) throw new Error(cuerpo.error || 'No se pudo conectar.');
+  return cuerpo;
+}
+
+function pintar() {
+  window.scrollTo(0, 0);
+  const cabecera = `
+    <div class="centrado">
+      <div class="sello">🗳️</div>
+      <h1>${esc(datos.titulo)}</h1>
+      <p class="suave">${esc(datos.subtitulo)}</p>
+    </div>`;
+
+  if (pantalla === 'inicio') {
+    vista.innerHTML = `${cabecera}
+      <div class="tarjeta">
+        <p>🔒 <strong>Tu voto es secreto.</strong> Nadie sabrá por quién votaste.</p>
+        <p style="margin-top:10px">☝️ Se permite <strong>un voto por persona</strong>.</p>
+        <p style="margin-top:10px">📋 Son <strong>${datos.categorias.length} categoría(s)</strong>. Toma solo un par de minutos.</p>
+      </div>
+      <button class="principal ancho" id="comenzar">Comenzar a votar</button>`;
+    document.getElementById('comenzar').onclick = () => { paso = 0; votos = {}; aviso = ''; ir('papeleta'); };
+  }
+
+  if (pantalla === 'papeleta') {
+    const cat = datos.categorias[paso];
+    vista.innerHTML = `
+      <p class="suave">Categoría ${paso + 1} de ${datos.categorias.length}</p>
+      <div class="avance"><div style="width:${((paso + 1) / datos.categorias.length) * 100}%"></div></div>
+      <div class="centrado"><div class="sello">${esc(cat.emoji)}</div><h1>${esc(cat.titulo)}</h1></div>
+      <div class="opciones ${cat.candidatos.length > 8 ? 'muchas' : ''}" style="margin-top:12px">
+        ${cat.candidatos.map((n, i) => `
+          <button class="opcion ${votos[cat.id] === n ? 'elegida' : ''}" data-i="${i}" aria-pressed="${votos[cat.id] === n}">${esc(n)}</button>`).join('')}
+      </div>
+      <div class="fila-botones pie-fijo">
+        <button id="atras">Atrás</button>
+        <button class="principal" id="seguir" ${votos[cat.id] ? '' : 'disabled'}>Siguiente</button>
+      </div>`;
+    document.querySelectorAll('.opcion').forEach((boton) => {
+      boton.onclick = () => {
+        votos[cat.id] = cat.candidatos[boton.dataset.i];
+        document.querySelectorAll('.opcion').forEach((b) => {
+          b.classList.toggle('elegida', b === boton);
+          b.setAttribute('aria-pressed', b === boton);
+        });
+        document.getElementById('seguir').disabled = false;
+      };
+    });
+    document.getElementById('atras').onclick = () => { if (paso === 0) return ir('inicio'); paso -= 1; pintar(); };
+    document.getElementById('seguir').onclick = () => {
+      if (paso + 1 === datos.categorias.length) return ir('revision');
+      paso += 1;
+      pintar();
+    };
+  }
+
+  if (pantalla === 'revision') {
+    vista.innerHTML = `
+      <div class="centrado"><h1>Revisa tu voto</h1><p class="suave">Una vez enviado no se puede cambiar.</p></div>
+      ${datos.categorias.map((c) => `
+        <div class="tarjeta"><p class="suave">${esc(c.emoji)} ${esc(c.titulo)}</p><h2>${esc(votos[c.id])}</h2></div>`).join('')}
+      ${aviso ? `<p class="error">${esc(aviso)}</p>` : ''}
+      <div class="fila-botones">
+        <button id="corregir">Corregir</button>
+        <button class="principal" id="enviar">Enviar mi voto</button>
+      </div>`;
+    document.getElementById('corregir').onclick = () => { paso = 0; ir('papeleta'); };
+    document.getElementById('enviar').onclick = enviar;
+  }
+
+  if (pantalla === 'enviando') {
+    vista.innerHTML = `<div class="centrado"><div class="girando"></div><h2 id="etapa">Cifrando tu voto…</h2></div>`;
+  }
+
+  if (pantalla === 'listo') {
+    vista.innerHTML = `${cabecera}
+      <div class="tarjeta centrado">
+        <span class="etiqueta">✔ Voto registrado</span>
+        <p style="margin-top:14px">Tu comprobante de votación:</p>
+        <div class="folio">${esc(folio)}</div>
+        <p class="suave">Gracias por participar. Los premios se entregarán en el paseo.</p>
+      </div>`;
+  }
+}
+
+function ir(nueva) { pantalla = nueva; pintar(); }
+
+async function enviar() {
+  ir('enviando');
+  try {
+    const envio = pedir('/api/votar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ votos }),
+    });
+    envio.catch(() => {});
+    for (const texto of ['Cifrando tu voto…', 'Depositando en la urna digital…', 'Generando comprobante…']) {
+      document.getElementById('etapa').textContent = texto;
+      await pausa(900);
+    }
+    folio = (await envio).folio;
+    try { localStorage.setItem('folio', folio); } catch {}
+    ir('listo');
+  } catch (error) {
+    aviso = error.message;
+    ir('revision');
+  }
+}
+
+// Al abrir el link el servidor gratuito puede tardar en despertar: se reintenta solo.
+async function cargar() {
+  for (let intento = 0; !datos; intento++) {
+    try {
+      datos = await pedir('/api/papeleta');
+    } catch {
+      vista.innerHTML = `<div class="centrado"><div class="girando"></div>
+        <p class="suave">${intento > 1 ? 'Conectando con la urna digital… un momento.' : 'Cargando…'}</p></div>`;
+      await pausa(3000);
+    }
+  }
+  ir(folio ? 'listo' : 'inicio');
+}
+cargar();
+</script>
+</body>
+</html>

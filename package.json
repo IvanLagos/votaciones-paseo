@@ -1,0 +1,13 @@
+{
+  "name": "votacion-paseo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Votación de fin de año",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node prueba.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

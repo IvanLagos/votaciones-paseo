@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: votacion-paseo
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/papeleta
+    envVars:
+      - key: NODE_VERSION
+        value: 22

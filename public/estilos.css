@@ -1,0 +1,96 @@
+:root {
+  --fondo: #0b1430;
+  --tarjeta: #14204a;
+  --borde: #2a3a72;
+  --texto: #eef2ff;
+  --suave: #9fadd9;
+  --oro: #ffc83d;
+  --verde: #37d67a;
+  --rojo: #ff6b6b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: radial-gradient(circle at 50% -10%, #223a86 0%, var(--fondo) 55%) fixed var(--fondo);
+  color: var(--texto);
+  line-height: 1.4;
+}
+
+.contenedor { width: min(560px, 100%); margin: 0 auto; padding: 24px 18px 48px; }
+.centrado { text-align: center; }
+.suave { color: var(--suave); }
+.oculto { display: none !important; }
+h1 { font-size: 1.65rem; line-height: 1.2; }
+h2 { font-size: 1.25rem; }
+
+.sello { font-size: 3.4rem; margin-bottom: 8px; }
+.etiqueta {
+  display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; background: rgba(55, 214, 122, .15); color: var(--verde);
+}
+.etiqueta.cerrada { background: rgba(255, 107, 107, .15); color: var(--rojo); }
+
+.tarjeta {
+  background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px;
+  padding: 18px; margin-top: 16px;
+}
+
+button {
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 12px; padding: 13px 18px;
+  border: 1px solid var(--borde); background: #1d2c63; color: var(--texto);
+}
+button:hover:not(:disabled) { filter: brightness(1.15); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+button.principal { background: var(--oro); border-color: var(--oro); color: #1c1500; }
+button.peligro { background: transparent; border-color: var(--rojo); color: var(--rojo); }
+button.ancho { width: 100%; margin-top: 16px; }
+
+.opcion {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 12px; text-align: left;
+  background: var(--tarjeta); font-size: 1.08rem;
+}
+.opcion::before {
+  content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--suave);
+}
+.opcion.elegida { border-color: var(--oro); background: #2a2f55; }
+.opcion.elegida::before { border-color: var(--oro); background: var(--oro); box-shadow: inset 0 0 0 4px #2a2f55; }
+
+.avance { height: 6px; background: var(--borde); border-radius: 99px; overflow: hidden; margin: 10px 0 20px; }
+.avance div { height: 100%; background: var(--oro); transition: width .3s; }
+
+.fila-botones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.fila-botones > * { flex: 1; }
+
+/* Listas largas: dos columnas y los botones siempre a la vista. */
+.opciones.muchas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opciones.muchas .opcion { margin: 0; gap: 8px; padding: 11px 10px; font-size: .98rem; line-height: 1.2; }
+.opciones.muchas .opcion::before { width: 18px; height: 18px; }
+.pie-fijo { position: sticky; bottom: 0; padding: 12px 0; background: var(--fondo); }
+
+.folio {
+  font-family: ui-monospace, Consolas, monospace; font-size: 1.6rem; font-weight: 700;
+  letter-spacing: .12em; border: 2px dashed var(--oro); border-radius: 12px; padding: 14px; margin: 14px 0;
+}
+
+.girando {
+  width: 54px; height: 54px; margin: 40px auto 20px; border-radius: 50%;
+  border: 6px solid var(--borde); border-top-color: var(--oro); animation: girar .9s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.error { color: var(--rojo); margin-top: 12px; font-weight: 600; }
+
+input, textarea, select {
+  font: inherit; width: 100%; padding: 11px 12px; border-radius: 10px;
+  border: 1px solid var(--borde); background: #0e1838; color: var(--texto); margin-top: 4px;
+}
+textarea { min-height: 130px; resize: vertical; }
+label { display: block; margin-top: 12px; font-size: .9rem; color: var(--suave); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

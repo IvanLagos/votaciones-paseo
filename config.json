@@ -1,0 +1,89 @@
+{
+  "titulo": "Elecciones Fin de Año 2026",
+  "subtitulo": "Comité Electoral del Paseo · Votación oficial",
+  "personas": [
+    "Jeltsin Rondón",
+    "Juan Gatica",
+    "Pablo Ramírez",
+    "Luis Cid",
+    "Marco Ormazabal",
+    "Julio Flores",
+    "Johanna Hernández",
+    "Iván Lagos",
+    "Benjamín Ríos",
+    "Fernando Mera",
+    "Alejandro Salgado",
+    "Mauricio Moscoso",
+    "Oscar Salgado",
+    "Ignacio Fernández",
+    "Antonio Águila",
+    "Daniela Pérez",
+    "Karina Muñoz",
+    "Verushka Melville",
+    "Ismael Rodriguez",
+    "Pedro Oyarce",
+    "Cristina Alegría",
+    "Ximena Olivares",
+    "Richard Uribe",
+    "Hernán Cerón",
+    "Departamento Comercial",
+    "José Luis Fernández"
+  ],
+  "categorias": [
+    {
+      "id": "tecnologico",
+      "emoji": "💻",
+      "titulo": "El tecnológico de la cultura"
+    },
+    {
+      "id": "embajador",
+      "emoji": "🎖️",
+      "titulo": "El embajador/a de FFCA"
+    },
+    {
+      "id": "espiritu",
+      "emoji": "🙌",
+      "titulo": "Espíritu de equipo"
+    },
+    {
+      "id": "actitud",
+      "emoji": "⚡",
+      "titulo": "Actitud que energiza"
+    },
+    {
+      "id": "confianza",
+      "emoji": "🤗",
+      "titulo": "Confianza y compañerismo"
+    },
+    {
+      "id": "fiesta",
+      "emoji": "🎉",
+      "titulo": "Alma de la fiesta"
+    },
+    {
+      "id": "gps",
+      "emoji": "🧭",
+      "titulo": "El GPS de la compañía"
+    },
+    {
+      "id": "puntualismo",
+      "emoji": "⏰",
+      "titulo": "El puntualismo"
+    },
+    {
+      "id": "aventuras",
+      "emoji": "🏕️",
+      "titulo": "El mejor compañero de aventuras"
+    },
+    {
+      "id": "innovacion",
+      "emoji": "💡",
+      "titulo": "Innovación y mejora continua"
+    },
+    {
+      "id": "gracias",
+      "emoji": "🙏",
+      "titulo": "Gracias por participar"
+    }
+  ]
+}
